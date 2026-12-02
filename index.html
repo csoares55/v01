@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vinha · Progresso das tarefas</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f3fb;--card:rgba(255,255,255,.7);--text:#17142b;--muted:#6b6785;--line:rgba(80,60,160,.14);
+--a:#7c3aed;--b:#06b6d4;--f:#10b981;--c:#f59e0b;--p:#ef4444;--glow:rgba(124,58,237,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0a17;--card:rgba(255,255,255,.055);--text:#eeecff;--muted:#9a96b8;--line:rgba(255,255,255,.1);--a:#a78bfa;--b:#22d3ee;--f:#34d399;--c:#fbbf24;--p:#f87171;--glow:rgba(139,92,246,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0a17;--card:rgba(255,255,255,.055);--text:#eeecff;--muted:#9a96b8;--line:rgba(255,255,255,.1);--a:#a78bfa;--b:#22d3ee;--f:#34d399;--c:#fbbf24;--p:#f87171;--glow:rgba(139,92,246,.35);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);
+background-image:radial-gradient(900px 500px at 8% -10%,var(--glow),transparent 60%),radial-gradient(700px 500px at 100% 0%,rgba(6,182,212,.18),transparent 60%)}
+.w{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:26px}
+.ring{--p:0%;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:none;
+background:conic-gradient(var(--a),var(--b) var(--p),var(--line) 0);box-shadow:0 0 34px var(--glow)}
+.ring i{width:74px;height:74px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:21px}
+h1{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.pill{display:inline-block;margin-top:8px;font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.bar form{display:flex;gap:6px;flex:1 1 260px}
+input{flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;backdrop-filter:blur(12px)}
+input:focus{outline:2px solid var(--a);outline-offset:1px}
+button{font:inherit;cursor:pointer;color:var(--text)}
+.btn{padding:10px 16px;border-radius:12px;border:0;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 6px 22px var(--glow)}
+.btn:hover{filter:brightness(1.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.top b{font-size:17px;letter-spacing:-.01em}
+.pc{font-size:26px;font-weight:700;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.track{height:8px;border-radius:9px;background:var(--line);margin:10px 0 8px;overflow:hidden}
+.fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 14px var(--glow);transition:width .5s}
+.cnt{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.cnt span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 10px;border-radius:9px;font-size:12px;border:1px dashed var(--line);background:transparent;color:var(--muted);opacity:.65;transition:.15s}
+.chip:hover{opacity:1;transform:translateY(-1px)}
+.chip.p,.chip.c,.chip.f{border-style:solid;opacity:1;font-weight:600}
+.chip.p{color:var(--p);border-color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent)}
+.chip.c{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.chip.f{color:var(--f);border-color:var(--f);background:color-mix(in srgb,var(--f) 16%,transparent)}
+.act{display:flex;gap:8px;margin-top:14px}
+.ghost{padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;font-size:12px;color:var(--muted)}
+.ghost:hover{color:var(--text);border-color:var(--a)}
+.empty{text-align:center;color:var(--muted);padding:50px 10px;border:1px dashed var(--line);border-radius:20px}
+h2{font-size:14px;color:var(--muted);font-weight:600;margin:34px 0 10px}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.lg .f{color:var(--f)}.lg .c{color:var(--c)}.lg .p{color:var(--p)}
+#t{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s}
+#t.on{opacity:1}
+.w2 .bar,.w2 #adm{display:none}
+#ring{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#pin,#nm{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);z-index:9}
+#pin[hidden],#nm[hidden]{display:none}
+#fp,#fn{display:flex;gap:8px;align-items:center;background:var(--bg);padding:18px;border-radius:18px;border:1px solid var(--line)}
+.vr{margin-top:14px}.vh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.vl{font-weight:600;font-size:13px;flex:1}
+#fp input{width:130px;text-align:center;letter-spacing:.3em}
+#fn input{width:210px}
+.hl{display:grid;gap:6px;font-size:13px;margin-bottom:10px}.hl div{padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.hl span{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <div class="ring" id="ring"><i id="gp">0%</i></div>
+  <div>
+    <h1>Progresso da vinha</h1>
+    <div class="sub">Toque num sector para mudar o estado: vazio → pendente → feito</div>
+    <span class="pill" id="mode">a ligar…</span>
+  </div>
+</header>
+<div class="bar">
+  <form id="ft"><input id="nt" placeholder="Nova tarefa (ex.: Despampa)" maxlength="60"><button class="btn">+ Tarefa</button></form>
+</div>
+<div class="grid" id="g"></div>
+<div id="adm"><h2>Histórico de conclusões</h2><div id="hl" class="hl"></div><button class="ghost" id="ex">Exportar CSV</button>
+<h2>Legenda</h2>
+<div class="lg"><span>▫ vazio = não se aplica</span><span class="p">● pendente</span><span class="f">● feito</span></div></div>
+</div>
+<div id="pin" hidden><form id="fp"><input id="pi" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="PIN"><button class="btn">OK</button></form></div>
+<div id="nm" hidden><form id="fn"><input id="ni" maxlength="40" placeholder="Como se chama?"><button class="btn">OK</button></form></div>
+<div id="t"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+// ====== CONFIGURAÇÃO (cole aqui os dados do seu projeto Supabase) ======
+const SUPABASE_URL="https://suyuhbtyjryvxwpzjrlb.supabase.co";
+const SUPABASE_KEY="sb_publishable_6CmVr8jI0GefUUKvsWf8ag_tbsItQbF";
+// =======================================================================
+const V={"MdP":{"1":0.73,"2":0.33,"3":1.13,"4":4.7,"5":2.07,"6":3.0,"7":2.5,"8":3.53,"9":2.15,"10":2.62,"11":1.65,"12":1.12,"13":1.2,"14":1.85,"15":1.74,"16":1.97,"17":0.5,"18":2.99,"19":2.36,"20":2.79,"21":2.38,"22":1.07,"23":2.04,"24":2.02,"25":2.09,"26":1.71,"27":2.62,"28":5.08,"29":2.08,"30":2.0,"31":3.3,"32":2.2,"33":2.6,"34":1.0,"35":3.8,"36":0.76},"Pisoes":{"1":1.6,"2":2.77,"3":2.59,"4":3.25,"5":1.66,"6":1.46,"7":2.94,"8":1.59,"9":2.0,"10":1.69,"11":2.23,"12":1.61,"13":2.14,"14":0.8,"15":2.59,"16":0.35,"17":1.97,"18":1.15,"19":3.9,"20":3.13,"21":2.84,"22":2.52,"23":2.62,"24":2.82,"25":1.88,"26":1.87,"27":1.7,"28":0.6,"29":1.2,"30":1.6},"Terras Frias":{"1":2.44,"2":2.55,"3":3.88,"4":3.41,"5":2.24,"6":3.75,"7":4.72,"8":4.57,"9":2.69,"10":0.62,"11":1.6}};
+let tasks=[],cells={},W=true,hist=[],sb=null,ok=false,tp=0,tt,pend=0,lt;
+const SEC=[];for(const v in V)Object.keys(V[v]).sort((a,b)=>a-b).forEach(n=>SEC.push({id:v+" "+n,v,n,a:V[v][n]}));
+const $=s=>document.querySelector(s),NEXT={"":"p",p:"f",f:""},LB={p:"Pendente",f:"Feito"};
+const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const ha=x=>x.toLocaleString("pt-PT",{maximumFractionDigits:1});
+function toast(m){const t=$("#t");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3500)}
+const err=e=>toast("Erro: "+((e&&(e.message||e.code))||e));
+const nome=()=>{try{return localStorage.getItem("vinha-nome")||""}catch(e){return""}};
+const ck=(t,s)=>t.id+"|"+s.id,val=(t,s)=>cells[ck(t,s)]||"";
+function stats(t){let f=0,p=0;for(const s of SEC){const v=val(t,s);if(v=="f")f+=s.a;else if(v=="p")p+=s.a}const n=f+p;return{f,p,n,pct:n?f/n:0}}
+function setMode(){$("#mode").textContent=!sb?"falta configurar o Supabase":ok?"● sincronizado com a equipa":"sem ligação"}
+async function all(q){let out=[],i=0;for(;;){const{data,error}=await q().range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;i+=1000}}
+async function load(){
+  if(!sb)return;
+  try{
+    const[t,c]=await Promise.all([all(()=>sb.from("tarefas").select("id,nome,ordem").order("ordem")),all(()=>sb.from("celulas").select("tarefa_id,sector,estado").order("tarefa_id").order("sector"))]);
+    tasks=t.map(x=>({id:x.id,name:x.nome,order:x.ordem}));cells={};c.forEach(x=>cells[x.tarefa_id+"|"+x.sector]=x.estado);
+    ok=true;setMode();render();if(!W)loadHist();
+  }catch(e){ok=false;setMode();err(e)}
+}
+const sched=()=>{clearTimeout(lt);lt=setTimeout(()=>pend?sched():load(),400)};
+async function setCell(t,s,v){
+  const old=val(t,s),k=ck(t,s);
+  if(v)cells[k]=v;else delete cells[k];
+  pend++;
+  try{
+    const r=v?await sb.from("celulas").upsert({tarefa_id:t.id,sector:s.id,estado:v}):await sb.from("celulas").delete().eq("tarefa_id",t.id).eq("sector",s.id);
+    if(r.error)throw r.error;
+    if(v=="f"||old=="f"){const r2=await sb.from("historico").insert({tarefa_id:t.id,tarefa_nome:t.name,sector:s.id,utilizador:nome()||"Sem nome",acao:v=="f"?"f":"x"});if(r2.error)throw r2.error}
+  }catch(e){err(e);load()}finally{pend--}
+}
+async function loadHist(){const{data,error}=await sb.from("historico").select("*").order("id",{ascending:false}).limit(50);if(error)return err(error);hist=data;renderHist()}
+function renderHist(){
+  const hl=$("#hl");hl.textContent="";
+  if(!hist.length){hl.append(h("div",null,"Ainda sem conclusões registadas."));return}
+  hist.forEach(x=>{const d=h("div"),f=x.acao=="f";
+    d.append(h("b",null,(f?"✓ ":"↩ ")+x.tarefa_nome+" · "+x.sector.replace(/ (\d+)$/," Sector $1")),h("span",null," — "+(f?"":"anulado por ")+x.utilizador+" · "+new Date(x.em).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})));hl.append(d)})
+}
+$("#ex").onclick=async()=>{
+  try{
+    const rows=await all(()=>sb.from("historico").select("*").order("id",{ascending:false}));
+    const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+    const out=[["Data","Hora","Utilizador","Tarefa","Vinha/Sector","Acao"]];
+    rows.forEach(x=>{const d=new Date(x.em);out.push([d.toLocaleDateString("pt-PT"),d.toLocaleTimeString("pt-PT"),x.utilizador,x.tarefa_nome,x.sector,x.acao=="f"?"Feito":"Anulado"])});
+    const blob=new Blob(["\ufeff"+out.map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="historico-vinha.csv";document.body.append(a);a.click();a.remove();
+  }catch(e){err(e)}
+};
+function render(){
+  let F=0,N=0;const g=$("#g");g.textContent="";
+  for(const t of tasks){
+    const st=stats(t);F+=st.f;N+=st.n;const pc=Math.round(st.pct*100);
+    if(W&&!SEC.some(s=>val(t,s)=="p"))continue;
+    const c=h("div","card"),top=h("div","top");
+    top.append(h("b",null,t.name),h("span","pc",pc+"%"));
+    const tr=h("div","track"),fl=h("div","fill");fl.style.width=pc+"%";tr.append(fl);
+    const cn=h("div","cnt");
+    [["f",st.f,"feito"],["p",st.p,"pendente"]].forEach(([k,n,l])=>{const s=h("span",null,ha(n)+" ha "+l);s.style.color="var(--"+k+")";cn.append(s)});
+    c.append(top,tr,cn);
+    for(const vn in V){
+      const every=SEC.filter(s=>s.v==vn),list=W?every.filter(s=>val(t,s)=="p"):every;
+      if(!list.length)continue;
+      const row=h("div","vr"),hd=h("div","vh"),ch=h("div","chips");
+      hd.append(h("div","vl",vn));
+      if(!W){
+        const a=h("button","ghost","+ todos"),x=h("button","ghost","limpar");
+        a.onclick=()=>{every.forEach(s=>{if(!val(t,s))setCell(t,s,"p")});render()};
+        x.onclick=()=>{every.forEach(s=>{if(val(t,s))setCell(t,s,"")});render()};
+        hd.append(a,x)}
+      list.forEach(s=>{
+        const v=val(t,s),b=h("button","chip "+v,W?"Sector "+s.n:s.n);
+        b.title=vn+" Sector "+s.n+" · "+ha(s.a)+" ha · "+(LB[v]||"Não se aplica");
+        b.onclick=()=>{setCell(t,s,(W?{p:"f"}:NEXT)[val(t,s)]);render()};
+        ch.append(b)});
+      row.append(hd,ch);c.append(row)}
+    if(!W){
+      const act=h("div","act"),del=h("button","ghost","Apagar tarefa");
+      del.onclick=async()=>{if(!confirm("Apagar a tarefa “"+t.name+"”?"))return;
+        tasks=tasks.filter(x=>x!==t);render();
+        const r=await sb.from("tarefas").delete().eq("id",t.id);if(r.error){err(r.error);load()}};
+      act.append(del);c.append(act)}
+    g.append(c)}
+  if(W&&!g.children.length)g.append(h("div","empty",sb?"Nada por fazer neste momento 🎉":"Falta configurar o Supabase (veja as instruções)."));
+  else if(!tasks.length)g.append(h("div","empty","Ainda sem tarefas. Adicione a primeira acima."));
+  const pc=N?Math.round(F/N*100):0;$("#gp").textContent=pc+"%";$("#ring").style.setProperty("--p",pc+"%");
+}
+$("#ft").onsubmit=async e=>{e.preventDefault();const n=$("#nt").value.trim();if(!n||!sb)return;
+  const t={id:"t"+Date.now().toString(36),name:n,order:Date.now()};tasks.push(t);$("#nt").value="";render();
+  const r=await sb.from("tarefas").insert({id:t.id,nome:t.name,ordem:t.order});if(r.error){err(r.error);load()}};
+function applyMode(){document.body.classList.toggle("w2",W);$("h1").textContent=W?"Tarefas por fazer":"Progresso das vinhas";$(".sub").textContent=W?"Toque num sector quando a tarefa estiver feita.":"Toque num sector para mudar o estado: vazio → pendente → feito";render();if(!W&&sb)loadHist()}
+$("#ring").onclick=()=>{tp++;clearTimeout(tt);tt=setTimeout(()=>tp=0,2500);if(tp<5)return;tp=0;if(!W){W=true;applyMode();return}$("#pin").hidden=false;$("#pi").value="";$("#pi").focus()};
+$("#pin").onclick=e=>{if(e.target.id=="pin")e.target.hidden=true};
+$("#fp").onsubmit=e=>{e.preventDefault();if($("#pi").value==="1989"){W=false;applyMode()}else toast("PIN errado");$("#pi").value="";$("#pin").hidden=true};
+$("#fn").onsubmit=e=>{e.preventDefault();const n=$("#ni").value.trim();if(!n)return;try{localStorage.setItem("vinha-nome",n)}catch(x){}$("#nm").hidden=true};
+if(!nome()){$("#nm").hidden=false}
+if(window.supabase&&!SUPABASE_URL.startsWith("COLE")){
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.channel("vinha").on("postgres_changes",{event:"*",schema:"public"},sched).subscribe();
+  setInterval(()=>{if(!pend)load()},60000);
+  load();
+}
+setMode();applyMode();
+</script>
+</body>
+</html>
